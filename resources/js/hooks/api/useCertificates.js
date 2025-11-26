@@ -2,41 +2,46 @@ import { useState } from "react";
 import api from "../api";
 
 export const useFetchCertificates = () => {
-  const [certificates, setCertificates] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [pagination, setPagination] = useState(null); // store meta if needed
+    const [certificates, setCertificates] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [pagination, setPagination] = useState(null); // store meta info
 
-  const fetchCertificate = async (page = 1) => {
-    try {
-      setLoading(true);
-      const res = await api.get(`/pdf?page=${page}`);
+    const fetchCertificate = async (page = 1, search = "") => {
+        try {
+            setLoading(true);
 
-      const paginatedData = res?.data?.data;
-      const certs = paginatedData?.data;
+            let url = `/pdf?page=${page}`;
+            if (search) url += `&search=${encodeURIComponent(search)}`;
 
-      if (!certs || certs.length === 0) throw new Error("Certificate list is empty");
+            const res = await api.get(url);
+            const paginatedData = res?.data;
+            const certs = paginatedData?.data || [];
+            setCertificates(certs);
 
-      setCertificates(certs);
-      setPagination({
-        currentPage: paginatedData.current_page,
-        lastPage: paginatedData.last_page,
-        perPage: paginatedData.per_page,
-        total: paginatedData.total,
-      });
-    } catch (err) {
-      const errorMessage =
-        err?.response?.data?.message || `Failed to fetch certificate list: ${err}`;
-      console.error(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  };
+            setPagination({
+                currentPage: paginatedData?.meta?.current_page || 1,
+                lastPage: paginatedData?.meta?.last_page || 1,
+                perPage: paginatedData?.meta?.per_page || 10,
+                total: paginatedData?.meta?.total || certs.length,
+                links: paginatedData?.meta?.links || [],
+            });
 
-  return {
-    certificates,
-    fetchCertificate,
-    loading,
-    pagination,
-  };
+            return paginatedData; // return in case component needs it
+        } catch (err) {
+            const errorMessage =
+                err?.response?.data?.message ||
+                `Failed to fetch certificate list: ${err}`;
+            console.error(errorMessage);
+            throw err;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return {
+        certificates,
+        fetchCertificate,
+        loading,
+        pagination,
+    };
 };

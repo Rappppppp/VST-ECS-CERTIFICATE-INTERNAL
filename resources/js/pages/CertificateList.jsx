@@ -1,61 +1,38 @@
-import { useEffect, useState } from "react"
-import { useFetchCertificates } from "../hooks/api/useCertificates"
-import { ChevronLeft, ChevronRight, Calendar, Search, X, EyeOff, Eye } from "lucide-react"
+import { useCallback, useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { useFetchCertificates } from "../hooks/api/useCertificates";
+import { ChevronLeft, ChevronRight, Search, X, EyeOff, Eye, Award, Loader2 } from "lucide-react";
+import ViewCertificateModal from "../components/admin/ViewCertificateModal";
+import debounce from "just-debounce-it";
 
 const CertificateList = () => {
-    const { loading, certificates, fetchCertificate } = useFetchCertificates()
+    const { loading, certificates, fetchCertificate, pagination } = useFetchCertificates();
 
-    const [currentPage, setCurrentPage] = useState(1)
-    const [totalPages, setTotalPages] = useState(1)
+    const [currentPage, setCurrentPage] = useState(1);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [passwordVisible, setPasswordVisible] = useState({});
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedCert, setSelectedCert] = useState(null);
 
-    const [searchTerm, setSearchTerm] = useState("")
-    const [filteredCertificates, setFilteredCertificates] = useState([])
+    const togglePassword = (id) => setPasswordVisible(prev => ({ ...prev, [id]: !prev[id] }));
+    const openModal = (cert) => { setSelectedCert(cert); setIsModalOpen(true); };
+    const closeModal = () => { setIsModalOpen(false); setSelectedCert(null); };
+    const handlePageChange = (page) => { if (page >= 1 && page <= (pagination?.lastPage || 1)) setCurrentPage(page); };
+    const handleClearSearch = () => setSearchTerm("");
 
-    // FIX: store visibility per certificate
-    const [passwordVisible, setPasswordVisible] = useState({})
+    // Debounced fetch
+    const debouncedFetch = useCallback(
+        debounce((page, term) => {
+            fetchCertificate(page, term).catch(console.error);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }, 500),
+        []
+    );
 
-    const togglePassword = (id) => {
-        setPasswordVisible((prev) => ({
-            ...prev,
-            [id]: !prev[id],
-        }))
-    }
-
+    // Call fetch when page or searchTerm changes
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const data = await fetchCertificate(currentPage)
-                setTotalPages(data?.last_page || 1)
-                window.scrollTo({ top: 0, behavior: "smooth" })
-            } catch (err) {
-                console.error(err)
-            }
-        }
-        fetchData()
-    }, [currentPage])
-
-    useEffect(() => {
-        if (!certificates) {
-            setFilteredCertificates([])
-            return
-        }
-
-        const filtered = certificates.filter((cert) =>
-            Object.values(cert).some((value) =>
-                value?.toString().toLowerCase().includes(searchTerm.toLowerCase()),
-            )
-        )
-
-        setFilteredCertificates(filtered)
-    }, [certificates, searchTerm])
-
-    const handlePageChange = (newPage) => {
-        if (newPage >= 1 && newPage <= totalPages) {
-            setCurrentPage(newPage)
-        }
-    }
-
-    const handleClearSearch = () => setSearchTerm("")
+        debouncedFetch(currentPage, searchTerm);
+    }, [currentPage, searchTerm, debouncedFetch]);
 
     return (
         <div className="min-h-screen bg-blue-50 overflow-y-auto">
@@ -73,10 +50,7 @@ const CertificateList = () => {
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                         {searchTerm && (
-                            <button
-                                onClick={handleClearSearch}
-                                className="absolute right-3 top-1/2 -translate-y-1/2"
-                            >
+                            <button onClick={handleClearSearch} className="absolute right-3 top-1/2 -translate-y-1/2">
                                 <X className="w-5 h-5" />
                             </button>
                         )}
@@ -85,72 +59,55 @@ const CertificateList = () => {
 
                 {/* Loading */}
                 {loading ? (
-                    <div className="flex flex-col items-center justify-center py-16">
-                        <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary border-t-transparent mb-4"></div>
-                        <p className="text-muted-foreground text-sm">Loading certificates...</p>
+                    <div className="flex flex-col items-center py-16 text-gray-500 ">
+                        <Loader2 className="w-10 h-10 animate-spin" />
+                        <p className="text-sm ">Loading certificates...</p>
                     </div>
-                ) : filteredCertificates.length > 0 ? (
+                ) : certificates.length > 0 ? (
                     <>
                         {/* Counter */}
-                        <div className="mb-6">
-                            <p className="text-sm text-muted-foreground">
-                                Showing <span className="font-semibold">{filteredCertificates.length}</span> result
-                            </p>
-                        </div>
+                        <p className="text-sm mb-6 text-gray-600">
+                            Showing <span className="font-semibold">{certificates.length}</span> results
+                        </p>
 
                         {/* Grid */}
                         <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 mb-10">
-                            {filteredCertificates.map((certificate) => (
-                                <div
+                            {certificates.map((certificate, index) => (
+                                <motion.div
                                     key={certificate.id}
-                                    className="group relative bg-white border rounded-xl p-6 hover:shadow-lg transition-all"
+                                    initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                    transition={{ duration: 0.35, ease: "easeOut", delay: index * 0.05 }}
+                                    className={`${certificate.is_expired ? "bg-red-100" : "bg-white"} border rounded-xl p-6 hover:shadow-lg transition`}
                                 >
+                                    {/* Certificate content */}
                                     <div className="space-y-5">
-                                        {/* Company + Brand */}
-                                        <div className="grid grid-cols-2 gap-6">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div>
                                                 <p className="text-xs uppercase text-muted-foreground">Company</p>
                                                 <p className="font-semibold">{certificate.company}</p>
                                             </div>
                                             <div>
                                                 <p className="text-xs uppercase text-muted-foreground">Brand</p>
-                                                <p className="font-semibold">{certificate.brand}</p>
+                                                <p className="font-semibold uppercase">{certificate.brand}</p>
                                             </div>
-
-                                            {/* Control Number */}
                                             <div>
                                                 <p className="text-xs uppercase text-muted-foreground">Control Number</p>
                                                 <p className="font-mono">{certificate.control_no}</p>
                                             </div>
-
-                                            {/* Password — FIXED */}
                                             <div>
                                                 <p className="text-xs uppercase text-muted-foreground">Password</p>
-
                                                 <div className="flex items-center justify-between bg-slate-100 border rounded-md px-3 py-2">
-                                                    <p className="font-mono">
-                                                        {passwordVisible[certificate.id]
-                                                            ? certificate.password
-                                                            : "••••••••"}
-                                                    </p>
-
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => togglePassword(certificate.id)}
-                                                        className="p-1 hover:opacity-70 transition"
-                                                    >
-                                                        {passwordVisible[certificate.id] ? (
-                                                            <EyeOff className="w-4 h-4" />
-                                                        ) : (
-                                                            <Eye className="w-4 h-4" />
-                                                        )}
+                                                    <p className="font-mono">{passwordVisible[certificate.id] ? certificate.password : "••••••••"}</p>
+                                                    <button type="button" onClick={() => togglePassword(certificate.id)} className="p-1">
+                                                        {passwordVisible[certificate.id] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                                     </button>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        {/* Dates */}
-                                        <div className="flex items-center justify-between gap-6 border-t pt-5 w-full">
+                                        {/* Footer */}
+                                        <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-t pt-5">
                                             <div className="flex items-center gap-6">
                                                 <div>
                                                     <p className="text-xs uppercase text-muted-foreground">Issued</p>
@@ -161,19 +118,18 @@ const CertificateList = () => {
                                                     <p>{certificate.date_expiry}</p>
                                                 </div>
                                             </div>
-                                            {/* Button Tomorrow  */}
-                                            <button className="">
-                                                asd
+                                            <button onClick={() => openModal(certificate)} className="flex items-center gap-2 bg-blue p-3 rounded-lg text-white hover:bg-blue/80 transition w-full md:w-fit">
+                                                <Award className="w-4 h-4" /> View Certificate
                                             </button>
                                         </div>
                                     </div>
-                                </div>
+                                </motion.div>
                             ))}
                         </div>
 
                         {/* Pagination */}
-                        {totalPages > 1 && (
-                            <div className="flex justify-center gap-3 pb-12">
+                        {pagination?.lastPage > 1 && (
+                            <div className="flex justify-center gap-2 flex-wrap pb-12">
                                 <button
                                     onClick={() => handlePageChange(currentPage - 1)}
                                     disabled={currentPage === 1}
@@ -182,13 +138,18 @@ const CertificateList = () => {
                                     <ChevronLeft />
                                 </button>
 
-                                <span className="px-3 py-2">
-                                    Page {currentPage} of {totalPages}
-                                </span>
+                                {pagination.links.map((link, idx) => (
+                                    <button
+                                        key={idx}
+                                        onClick={() => link.url && handlePageChange(link.label)}
+                                        className={`px-3 py-2 rounded-lg border ${link.active ? "bg-blue-600 text-white" : "bg-white text-gray-700"}`}
+                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                    />
+                                ))}
 
                                 <button
                                     onClick={() => handlePageChange(currentPage + 1)}
-                                    disabled={currentPage === totalPages}
+                                    disabled={currentPage === pagination.lastPage}
                                     className="border rounded-lg px-3 py-2 disabled:opacity-40"
                                 >
                                     <ChevronRight />
@@ -202,9 +163,12 @@ const CertificateList = () => {
                         <p className="font-semibold">No results found</p>
                     </div>
                 )}
+
+                {/* Modal */}
+                <ViewCertificateModal isOpen={isModalOpen} certificate={selectedCert} onClose={closeModal} />
             </div>
         </div>
-    )
-}
+    );
+};
 
-export default CertificateList
+export default CertificateList;

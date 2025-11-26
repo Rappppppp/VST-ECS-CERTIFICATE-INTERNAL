@@ -11,7 +11,7 @@ export default function AdminPageLayout() {
         <div className="flex h-screen bg-slate-50">
             <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
             <div className="flex-1 flex flex-col overflow-hidden">
-                <Header />
+                {/* <Header /> */}
                 <Outlet />
             </div>
         </div>

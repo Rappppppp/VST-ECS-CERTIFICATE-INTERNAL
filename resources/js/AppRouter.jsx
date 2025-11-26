@@ -1,7 +1,7 @@
 import { createBrowserRouter } from "react-router-dom";
 // import PdfGenerator from "./pages/PdfGenerator";
 import LandingPage from "./pages/LandingPage";
-import CertificatePage from "./pages/CertificatePage";
+import CertificateGeneratorPage from "./pages/CertificateGeneratorPage";
 import CertificateList from "./pages/CertificateList";
 import AdminPageLayout from "./layout/AdminPageLayout";
 
@@ -16,7 +16,7 @@ const routes = [
     children: [
       {
         path: "",
-        element: <CertificatePage />
+        element: <CertificateGeneratorPage />
       },
       {
         path: "list",
@@ -24,7 +24,6 @@ const routes = [
       }
     ]
   },
-
 ];
 
 const router = createBrowserRouter(routes);

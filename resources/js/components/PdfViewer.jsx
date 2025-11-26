@@ -92,7 +92,7 @@ const PdfViewer = ({ data }) => {
       <button
         disabled={sponsor === "NA" || isLoading || genControlNoLoading}
         onClick={downloadPDF}
-        className="bg-blue-500 text-white p-2 w-full rounded transition-all hover:brightness-90 flex justify-center items-center"
+        className={`bg-blue-500 text-white p-2 w-full rounded transition-all hover:brightness-90 flex justify-center items-center ${sponsor === "NA" || isLoading || genControlNoLoading ? "cursor-not-allowed" : ""}`}
       >
         {isLoading || genControlNoLoading ? (
           <>
