@@ -1,28 +1,52 @@
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+
 import { motion } from "framer-motion";
-import { useFetchCertificates } from "../hooks/api/useCertificates";
+
 import { ChevronLeft, ChevronRight, Search, X, EyeOff, Eye, Award, Loader2 } from "lucide-react";
+import { useFetchCertificates } from "../hooks/api/useCertificates";
+
 import ViewCertificateModal from "../components/admin/ViewCertificateModal";
 import debounce from "just-debounce-it";
 
 const CertificateList = () => {
-    const { loading, certificates, fetchCertificate, pagination } = useFetchCertificates();
+    const { loading, setLoading, certificates, fetchCertificate, pagination } = useFetchCertificates();
 
-    const [currentPage, setCurrentPage] = useState(1);
-    const [searchTerm, setSearchTerm] = useState("");
+    // ? Password
     const [passwordVisible, setPasswordVisible] = useState({});
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedCert, setSelectedCert] = useState(null);
-
     const togglePassword = (id) => setPasswordVisible(prev => ({ ...prev, [id]: !prev[id] }));
+
+    // ? Certificate Modal
+    const [selectedCert, setSelectedCert] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
     const openModal = (cert) => { setSelectedCert(cert); setIsModalOpen(true); };
     const closeModal = () => { setIsModalOpen(false); setSelectedCert(null); };
-    const handlePageChange = (page) => { if (page >= 1 && page <= (pagination?.lastPage || 1)) setCurrentPage(page); };
+
+    // ? Pagination
+    const navigate = useNavigate();
+    const { search, pathname } = useLocation();
+
+    const params = new URLSearchParams(search);
+    const currentPage = Number(params.get("page") || 1);
+
+    const handlePageChange = (page) => {
+        if (!page || isNaN(page)) return;
+        if (page < 1 || page > (pagination?.lastPage || 1)) return;
+
+        const newParams = new URLSearchParams(search);
+        newParams.set("page", page);
+
+        navigate(`${pathname}?${newParams.toString()}`);
+    };
+
+    // ? Search - Clear Search - X Button
+    const [searchTerm, setSearchTerm] = useState("");
     const handleClearSearch = () => setSearchTerm("");
 
     // Debounced fetch
     const debouncedFetch = useCallback(
         debounce((page, term) => {
+            setLoading(true);
             fetchCertificate(page, term).catch(console.error);
             window.scrollTo({ top: 0, behavior: "smooth" });
         }, 500),
@@ -59,9 +83,13 @@ const CertificateList = () => {
 
                 {/* Loading */}
                 {loading ? (
-                    <div className="flex flex-col items-center py-16 text-gray-500 ">
-                        <Loader2 className="w-10 h-10 animate-spin" />
-                        <p className="text-sm ">Loading certificates...</p>
+                    <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 mb-10">
+                        {[...Array(4)].map((_, i) => (
+                            <div
+                                key={i}
+                                className="w-full h-48 bg-gray-300 rounded-xl animate-pulse"
+                            ></div>
+                        ))}
                     </div>
                 ) : certificates.length > 0 ? (
                     <>
@@ -130,30 +158,31 @@ const CertificateList = () => {
                         {/* Pagination */}
                         {pagination?.lastPage > 1 && (
                             <div className="flex justify-center gap-2 flex-wrap pb-12">
-                                <button
-                                    onClick={() => handlePageChange(currentPage - 1)}
-                                    disabled={currentPage === 1}
-                                    className="border rounded-lg px-3 py-2 disabled:opacity-40"
-                                >
-                                    <ChevronLeft />
-                                </button>
+                                {pagination.links.map((link, idx) => {
+                                    // URL example: http://localhost:8000/api/pdf?page=4
+                                    let pageNum = null;
 
-                                {pagination.links.map((link, idx) => (
-                                    <button
-                                        key={idx}
-                                        onClick={() => link.url && handlePageChange(link.label)}
-                                        className={`px-3 py-2 rounded-lg border ${link.active ? "bg-blue-600 text-white" : "bg-white text-gray-700"}`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
-                                    />
-                                ))}
+                                    if (link.url) {
+                                        const urlParams = new URLSearchParams(link.url.split("?")[1]);
+                                        pageNum = Number(urlParams.get("page"));
+                                    }
 
-                                <button
-                                    onClick={() => handlePageChange(currentPage + 1)}
-                                    disabled={currentPage === pagination.lastPage}
-                                    className="border rounded-lg px-3 py-2 disabled:opacity-40"
-                                >
-                                    <ChevronRight />
-                                </button>
+                                    return (
+                                        <button
+                                            key={idx}
+                                            onClick={() => {
+                                                setLoading(true);
+                                                pageNum && handlePageChange(pageNum);
+                                            }}
+                                            disabled={!pageNum}
+                                            className={`px-3 py-2 rounded-lg border ${link.active
+                                                ? "bg-blue-600 text-white"
+                                                : "bg-white text-gray-700"
+                                                }`}
+                                            dangerouslySetInnerHTML={{ __html: link.label }}
+                                        />
+                                    );
+                                })}
                             </div>
                         )}
                     </>

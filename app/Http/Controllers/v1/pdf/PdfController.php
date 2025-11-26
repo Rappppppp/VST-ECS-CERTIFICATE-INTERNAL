@@ -37,15 +37,23 @@ class PdfController extends Controller
         // Search by company, brand, or control_no
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
-                $q->where('company', 'like', "%{$search}%")
-                    ->orWhere('brand', 'like', "%{$search}%")
-                    ->orWhere('control_no', 'like', "%{$search}%");
+                // $q->where('company', 'like', "%{$search}%")
+                
+                $normalized = preg_replace('/[^a-z]/', '', strtolower($search));
+
+                $q->where(function ($q) use ($search, $normalized) {
+                    $q->where('brand', 'like', "%{$search}%")
+                        ->orWhere('company_normalized', 'like', "%{$normalized}%")
+                        ->orWhere('control_no', 'like', "%{$search}%");
+                });
             });
         }
 
         // Non-expired first, then newest issued
-        $query->orderByRaw("CASE WHEN date_expiry > ? THEN 1 ELSE 0 END DESC", [now()])
-            ->orderByDesc('date_issued');
+        $query
+            ->orderByRaw("CASE WHEN date_expiry > ? THEN 1 ELSE 0 END DESC", [now()])
+            ->orderByDesc('created_at');
+        // ->orderByDesc('date_issued');
 
         return InternalCertificateResource::collection($query->paginate(10));
     }

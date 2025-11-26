@@ -39,4 +39,4 @@ Route::prefix('/pdf')
         Route::post('/generate-control-number', 'generateControlNumber');
     });
 
-Route::get('test', TestController::class);
+// Route::get('test', TestController::class);

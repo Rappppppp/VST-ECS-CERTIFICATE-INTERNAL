@@ -42,6 +42,7 @@ export const useFetchCertificates = () => {
         certificates,
         fetchCertificate,
         loading,
+        setLoading,
         pagination,
     };
 };
