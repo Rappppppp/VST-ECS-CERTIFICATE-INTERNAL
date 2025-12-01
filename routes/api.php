@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\v1\CompanyListController;
 use App\Http\Controllers\v1\FilepondController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,8 @@ Route::middleware('throttle:10,1')
 
 
 // Internal 
+Route::get('company-list', CompanyListController::class);
+
 Route::controller(BrandController::class)
     ->prefix('brand')
     ->group(function () {

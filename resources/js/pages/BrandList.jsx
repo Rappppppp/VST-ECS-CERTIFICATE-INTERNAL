@@ -160,8 +160,8 @@ const BrandList = () => {
                                             }}
                                             className={`${index % 2 === 0 ? "bg-gray-50" : ""}`}
                                         >
-                                            <td className="px-6 py-4 font-medium text-gray-900">
-                                                {brand.name}
+                                            <td className="px-6 py-4  text-gray-900 space-x-2">
+                                                <span>{index+1}.</span> <span className="font-medium">{brand.name}</span>
                                             </td>
 
                                             <td className="px-6 py-4 font-medium text-gray-900">
@@ -170,7 +170,7 @@ const BrandList = () => {
 
                                             <td className="px-6 py-4">
                                                 {brand.image ? (
-                                                    <img src={brand.image} className="w-36" alt="Brand logo" />
+                                                    <img src={brand.image} className="w-36 max-h-20 object-contain" alt="Brand logo" />
                                                 ) : (
                                                     <div className="h-12 w-12 flex items-center justify-center rounded-lg bg-gray-100 border border-gray-200">
                                                         <Package className="h-5 w-5 text-gray-400" />

@@ -18,11 +18,14 @@ import { usePDFUrlStore } from "../hooks/zustand/usePdfUrlStore";
 import { CreateCertificateSchema } from "../hooks/zod/schemas";
 
 // toast (Sonner or ShadCN)
-import { toast } from "sonner"; 
+import { toast } from "sonner";
+import { useCompanyStore } from "../hooks/zustand/useCompanyStore";
 // or: import { toast } from "@/components/ui/use-toast";
 
 const SavePDF = ({ data }) => {
   const { genControlNo, loading: genControlNoLoading } = useGenControlNo();
+  const { companies, addCompany } = useCompanyStore();
+
   const { setCertError } = useCertificateErrorStore();
   const { resetForm } = useCertificateStore();
   const { controlNo, setControlNo } = useControlNoStore();
@@ -59,6 +62,13 @@ const SavePDF = ({ data }) => {
       );
 
       const blob = new Blob([pdfBytes], { type: "application/pdf" });
+
+      // add new company to store
+      const companyExists = companies.some(
+        (c) => c.trim().toLowerCase() === name.trim().toLowerCase()
+      );
+
+      if (!companyExists) addCompany(name);
 
       const formData = new FormData();
       formData.append("file", blob, `${name}.pdf`);
@@ -102,11 +112,10 @@ const SavePDF = ({ data }) => {
     <button
       disabled={brand_id === "NA" || isLoading || genControlNoLoading}
       onClick={downloadPDF}
-      className={`bg-blue-500 text-white p-2 w-full rounded transition-all hover:brightness-90 flex justify-center items-center ${
-        brand_id === "NA" || isLoading || genControlNoLoading
-          ? "cursor-not-allowed opacity-70"
-          : ""
-      }`}
+      className={`bg-blue-500 text-white p-2 w-full rounded transition-all hover:brightness-90 flex justify-center items-center ${brand_id === "NA" || isLoading || genControlNoLoading
+        ? "cursor-not-allowed opacity-70"
+        : ""
+        }`}
     >
       {isLoading || genControlNoLoading ? (
         <>

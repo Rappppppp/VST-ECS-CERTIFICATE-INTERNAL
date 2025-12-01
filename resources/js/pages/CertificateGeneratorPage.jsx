@@ -16,12 +16,15 @@ import { useCertificateStore } from "../hooks/zustand/useCertificateStore";
 import { useControlNoStore } from "../hooks/zustand/useControlNoStore";
 import { usePDFUrlStore } from "../hooks/zustand/usePdfUrlStore";
 import { useBrandStore } from "../hooks/zustand/useBrandStore";
+import { useCompanyStore } from "../hooks/zustand/useCompanyStore";
+import CompanyAutocomplete from "../components/admin/CompanyAutocomplate";
 // import { useCertificateErrorStore } from "../hooks/zustand/useCertificateErrorStore";
 
 export default function CertificateGeneratorPage() {
-  const { brands, fetchBrands } = useBrandStore();
-
   // global states 
+  const { brands, fetchBrands } = useBrandStore();
+  const { companies, fetchCompanies } = useCompanyStore();
+
   const { genControlNo } = useGenControlNo();
   const { setControlNo, controlNo } = useControlNoStore();
   const { regenVersion, pdfUrl, setPdfUrl } = usePDFUrlStore();
@@ -40,6 +43,7 @@ export default function CertificateGeneratorPage() {
 
   useEffect(() => {
     if (!brands.length) fetchBrands();
+    if (!companies.length) fetchCompanies();
   }, []);
 
   // Debounced control number
@@ -67,11 +71,13 @@ export default function CertificateGeneratorPage() {
           </h2>
 
           <div className="flex-1 space-y-5 overflow-auto pb-10">
-            <CertificateInput label="Company Name" name="name" store={store} />
+            {/* <CertificateInput label="Company Name" name="name" store={store} /> */}
+            
+           <CompanyAutocomplete  companies={companies} value={store.formData.name} onChange={(e) => store.setFormData("name", e)} error={store.formErrors.name} />
 
             <CertificateInput label="Address" name="address" type="textarea" store={store} />
-            <div className="grid grid-cols-2 gap-4">
 
+            <div className="grid grid-cols-2 gap-4">
               <CertificateInput label="From Date" name="fromDate" type="date" store={store} />
               <CertificateInput label="To Date" name="toDate" type="date" store={store} />
             </div>
