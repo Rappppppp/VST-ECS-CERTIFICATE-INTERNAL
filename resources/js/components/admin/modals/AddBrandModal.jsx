@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import ModalLayout from "../../../layout/ModalLayout";
-import { Loader2 } from "lucide-react";
+import { Codesandbox, Loader2 } from "lucide-react";
 
 // Hooks - api
 import { useFilepond } from "../../../hooks/api/useFilepond";
@@ -14,124 +14,138 @@ const AddBrandModal = ({ isOpen, onClose }) => {
     const [fileId, setFileId] = useState(null);
     const [preview, setPreview] = useState(null);
 
-    // Api
     const { uploadFile, loading: fileLoading } = useFilepond();
     const { storeBrand, loading: brandLoading } = useStoreBrand();
     const { fetchBrands } = useBrandStore();
 
-    // Clean up object URL to avoid memory leaks
     useEffect(() => {
         return () => {
             if (preview) URL.revokeObjectURL(preview);
         };
     }, [preview]);
 
-    const handleFileChange = useCallback(async (e) => {
-        const selectedFile = e.target.files[0];
-        if (!selectedFile) return;
+    const handleFileChange = useCallback(
+        async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
 
-        const previewUrl = URL.createObjectURL(selectedFile);
-        setPreview(previewUrl);
+            const previewUrl = URL.createObjectURL(file);
+            setPreview(previewUrl);
 
-        try {
-            const res = await uploadFile(selectedFile); // upload in background
-            setFileId(res.id);
-        } catch (err) {
-            console.error(err);
-            setPreview(null);
-        }
-    }, [uploadFile]);
+            try {
+                const res = await uploadFile(file);
+                setFileId(res.id);
+            } catch (err) {
+                console.error(err);
+                URL.revokeObjectURL(previewUrl);
+                setPreview(null);
+            }
+        },
+        [uploadFile]
+    );
 
-    const handleClose = () => {
+    const resetForm = () => {
         setName("");
         setFileId(null);
         setPreview(null);
+    };
+
+    const handleClose = () => {
+        resetForm();
         onClose();
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!name || !fileId) return;
 
-        if (name && fileId) {
-            await storeBrand(name, fileId);
-            fetchBrands();
-            handleClose();
-        } else {
-            console.error("Invalid form");
-        }
+        await storeBrand(name, fileId);
+        fetchBrands();
+        handleClose();
     };
 
-    return (
-        <ModalLayout isOpen={isOpen} onClose={handleClose} className="max-h-fit">
-            <form onSubmit={handleSubmit} className="space-y-6 ">
+    const disabled = brandLoading || fileLoading;
 
-                <div className="p-4 grid grid-cols-2 gap-4">
-                    <div>
+    return (
+        <ModalLayout isOpen={isOpen} onClose={handleClose} className="p-6 h-1/2">
+            <header className="flex items-center gap-2 mb-4">
+                <Codesandbox className="h-6 w-6" />
+                <h2 className="text-lg font-semibold">Add Brand</h2>
+            </header>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid grid-cols-2 gap-6">
+                    <div className="space-y-4">
                         {/* Brand Name */}
                         <div>
-                            <label className="block text-sm font-medium">Brand Name *</label>
+                            <label className="block text-sm font-medium mb-5">
+                                Brand Name <span className="text-red-500">*</span>
+                            </label>
                             <input
                                 type="text"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                className="w-full border rounded-lg px-3 py-2"
                                 placeholder="Enter brand name"
+                                className="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-blue-200 outline-none"
                                 required
                             />
                         </div>
 
-                        {/* Image Upload */}
+                        {/* File Upload */}
                         <div>
-                            <label className="block text-sm font-medium">Image *</label>
+                            <label className="block text-sm font-medium mb-1">
+                                Image <span className="text-red-500">*</span>
+                            </label>
                             <input
                                 type="file"
                                 accept="image/*"
                                 onChange={handleFileChange}
-                                className="w-full border rounded-lg px-3 py-2"
+                                className="w-full border rounded-lg px-3 py-2 cursor-pointer"
                                 required
                             />
                         </div>
+
+                        {/* Buttons */}
+                        <div className="gap-3 pt-4 flex">
+                            <button
+                                type="button"
+                                onClick={handleClose}
+                                className="px-4 py-2 border rounded-lg hover:bg-gray-100 transition w-full"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="submit"
+                                disabled={disabled}
+                                className={`px-4 py-2 bg-blue-600 text-white rounded-lg flex items-center justify-center gap-2 transition w-full ${disabled ? "opacity-70 cursor-not-allowed" : "hover:bg-blue-700"}`}
+                            >
+                                {brandLoading ? (
+                                    <>
+                                        Saving <Loader2 className="w-5 h-5 animate-spin" />
+                                    </>
+                                ) : (
+                                    "Save"
+                                )}
+                            </button>
+                        </div>
                     </div>
 
-                    {/* Preview / Skeleton */}
-                    <div className="mt-4 border rounded-lg flex justify-center items-center">
+                    {/* Right Preview Panel */}
+                    <div className="border rounded-lg bg-gray-50 max-h-60 p-4 flex justify-center">
                         {fileLoading ? (
-                            <div className="aspect-video h-32 bg-gray-400 animate-pulse "></div>
+                            <div className="w-full aspect-video bg-gray-300 animate-pulse rounded-md"></div>
                         ) : preview && fileId ? (
                             <img
                                 src={preview}
                                 alt="Preview"
-                                className="h-32 object-contain"
+                                className="object-contain"
                             />
-                        ) : null}
+                        ) : (
+                            <p className="text-sm text-gray-400 animate-pulse">No preview</p>
+                        )}
                     </div>
 
-                </div>
-
-                {/* Buttons */}
-                <div className="flex justify-end gap-3 p-4">
-                    <button
-                        type="button"
-                        className="px-4 py-2 border rounded-lg"
-                        onClick={handleClose}
-                    >
-                        Cancel
-                    </button>
-
-                    <button
-                        type="submit"
-                        disabled={brandLoading || fileLoading}
-                        className={`px-4 py-2 bg-blue-600 text-white rounded-lg ${brandLoading || fileLoading ? "cursor-not-allowed opacity-80" : ""
-                            }`}
-                    >
-                        {brandLoading ? (
-                            <span className="flex gap-2 items-center">
-                                Saving <Loader2 className="w-5 h-5 animate-spin" />
-                            </span>
-                        ) : (
-                            "Save"
-                        )}
-                    </button>
                 </div>
             </form>
         </ModalLayout>

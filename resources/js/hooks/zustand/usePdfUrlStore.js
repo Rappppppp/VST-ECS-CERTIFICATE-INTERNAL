@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export const usePdfUrlStore = create((set) => ({
+export const usePDFUrlStore = create((set) => ({
     pdfUrl: null,
     setPdfUrl: (value) => set({ pdfUrl: value }),
 

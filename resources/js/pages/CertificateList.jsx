@@ -60,41 +60,92 @@ const CertificateList = () => {
 
     return (
         <>
-            {/* Search */}
-            <div className="mb-8">
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                    <input
-                        type="text"
-                        placeholder="Search certificates..."
-                        className="w-full pl-10 pr-4 py-3 border rounded-lg"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                    {searchTerm && (
-                        <button onClick={handleClearSearch} className="absolute right-3 top-1/2 -translate-y-1/2">
-                            <X className="w-5 h-5" />
-                        </button>
-                    )}
-                </div>
-            </div>
-
             {/* Loading */}
             {loading ? (
-                <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 mb-10">
-                    {[...Array(4)].map((_, i) => (
-                        <div
-                            key={i}
-                            className="w-full h-48 bg-gray-300 rounded-xl animate-pulse"
-                        ></div>
-                    ))}
+                <div className="space-y-4">
+                    <div>
+                        <div className="h-10 w-48 bg-gray-300 rounded-xl animate-pulse mb-2"></div>
+                        <div className="h-8 w-36 bg-gray-300 rounded-xl animate-pulse"></div>
+                    </div>
+                    <div className="w-full h-12 bg-gray-300 rounded-xl animate-pulse"></div>
+                    <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 mb-10">
+                        {[...Array(4)].map((_, i) => (
+                            <div
+                                key={i}
+                                className="w-full h-48 bg-gray-300 rounded-xl animate-pulse"
+                            ></div>
+                        ))}
+                    </div>
                 </div>
             ) : certificates.length > 0 ? (
-                <>
+                <div className="space-y-4">
                     {/* Counter */}
-                    <p className="text-sm mb-6 text-gray-600">
-                        Showing <span className="font-semibold">{certificates.length}</span> results
-                    </p>
+
+                    <div className="flex flex-col">
+                        <h2 className="text-xl font-semibold text-gray-800">Search Certificates</h2>
+                        <p className="text-sm text-gray-600">
+                            Showing <span className="font-semibold">{certificates.length}</span> results
+                        </p>
+                    </div>
+
+                    {/* Search + Pagination Wrapper */}
+                    <div className="grid grid-cols-4 md:items-center md:justify-between gap-4">
+
+                        {/* Search */}
+                        <div className="col-span-2 relative w-full">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+
+                            <input
+                                type="text"
+                                placeholder="Search certificates..."
+                                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+
+                            {searchTerm && (
+                                <button
+                                    onClick={handleClearSearch}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                                >
+                                    <X className="w-5 h-5" />
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Pagination */}
+                        {pagination?.lastPage > 1 && (
+                            <div className="col-span-2 flex flex-wrap gap-2">
+                                {pagination.links.map((link, idx) => {
+                                    let pageNum = null;
+
+                                    if (link.url) {
+                                        const urlParams = new URLSearchParams(link.url.split("?")[1]);
+                                        pageNum = Number(urlParams.get("page"));
+                                    }
+
+                                    return (
+                                        <button
+                                            key={idx}
+                                            onClick={() => {
+                                                setLoading(true);
+                                                pageNum && handlePageChange(pageNum);
+                                            }}
+                                            disabled={!pageNum}
+                                            className={`px-4 py-2 rounded-lg border text-sm font-medium transition ${link.active
+                                                    ? "bg-blue-600 text-white border-blue-600"
+                                                    : "bg-white text-gray-700 hover:bg-gray-100 border-gray-300"
+                                                }`}
+                                            dangerouslySetInnerHTML={{ __html: link.label }}
+                                        />
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+
+
+
 
                     {/* Grid */}
                     <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 mb-10">
@@ -108,6 +159,7 @@ const CertificateList = () => {
                             >
                                 {/* Certificate content */}
                                 <div className="space-y-5">
+                                    {certificate.is_expired && <div><p className="text-xs uppercase text-red-500">Expired</p></div>}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div>
                                             <p className="text-xs uppercase text-muted-foreground">Company</p>
@@ -153,9 +205,9 @@ const CertificateList = () => {
                         ))}
                     </div>
 
-                    {/* Pagination */}
+                    {/* Pagination - Bottom */}
                     {pagination?.lastPage > 1 && (
-                        <div className="flex justify-center gap-2 flex-wrap pb-12">
+                        <div className="flex gap-2 flex-wrap">
                             {pagination.links.map((link, idx) => {
                                 // URL example: http://localhost:8000/api/pdf?page=4
                                 let pageNum = null;
@@ -173,9 +225,9 @@ const CertificateList = () => {
                                             pageNum && handlePageChange(pageNum);
                                         }}
                                         disabled={!pageNum}
-                                        className={`px-3 py-2 rounded-lg border ${link.active
-                                            ? "bg-blue-600 text-white"
-                                            : "bg-white text-gray-700"
+                                        className={`px-4 py-2 rounded-lg border text-sm font-medium transition ${link.active
+                                                ? "bg-blue-600 text-white border-blue-600"
+                                                : "bg-white text-gray-700 hover:bg-gray-100 border-gray-300"
                                             }`}
                                         dangerouslySetInnerHTML={{ __html: link.label }}
                                     />
@@ -183,7 +235,7 @@ const CertificateList = () => {
                             })}
                         </div>
                     )}
-                </>
+                </div>
             ) : (
                 <div className="text-center py-20">
                     <Search className="mx-auto mb-3" />

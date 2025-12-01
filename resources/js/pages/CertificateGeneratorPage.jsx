@@ -1,20 +1,20 @@
 import { useCallback, useEffect } from "react";
 
-import { FileCog, FileText } from "lucide-react";
+import { Building, Calendar, Check, Codesandbox, FileCog, FileText, Pin, X } from "lucide-react";
 import debounce from "just-debounce-it";
 
 // components and assets
 import CertificateInput from "../components/admin/CertificateInput";
-import PdfViewer from "../components/PdfViewer";
+import SavePDF from "../components/SavePdf";
 
 // hooks - api
 import { useGenControlNo } from "../hooks/api/useGenerateControlNo";
 
 // hooks - utils/states
-import { usePdfGenerator } from "../hooks/usePdfGenerator";
+import { usePDFGenerator } from "../hooks/usePDFGenerator";
 import { useCertificateStore } from "../hooks/zustand/useCertificateStore";
 import { useControlNoStore } from "../hooks/zustand/useControlNoStore";
-import { usePdfUrlStore } from "../hooks/zustand/usePdfUrlStore";
+import { usePDFUrlStore } from "../hooks/zustand/usePdfUrlStore";
 import { useBrandStore } from "../hooks/zustand/useBrandStore";
 // import { useCertificateErrorStore } from "../hooks/zustand/useCertificateErrorStore";
 
@@ -24,11 +24,11 @@ export default function CertificateGeneratorPage() {
   // global states 
   const { genControlNo } = useGenControlNo();
   const { setControlNo, controlNo } = useControlNoStore();
-  const { regenVersion, pdfUrl, setPdfUrl } = usePdfUrlStore();
+  const { regenVersion, pdfUrl, setPdfUrl } = usePDFUrlStore();
 
   const store = useCertificateStore();
 
-  const generatedUrl = usePdfGenerator(
+  const generatedUrl = usePDFGenerator(
     store.formData,
     controlNo,
     regenVersion
@@ -69,12 +69,12 @@ export default function CertificateGeneratorPage() {
           <div className="flex-1 space-y-5 overflow-auto pb-10">
             <CertificateInput label="Company Name" name="name" store={store} />
 
+            <CertificateInput label="Address" name="address" type="textarea" store={store} />
             <div className="grid grid-cols-2 gap-4">
+
               <CertificateInput label="From Date" name="fromDate" type="date" store={store} />
               <CertificateInput label="To Date" name="toDate" type="date" store={store} />
             </div>
-
-            <CertificateInput label="Address" name="address" type="textarea" store={store} />
 
             <div>
               <label htmlFor="sponsor" className="block text-sm font-medium text-slate-700 mb-2">
@@ -122,7 +122,7 @@ export default function CertificateGeneratorPage() {
               )}
             </div>
 
-            <PdfViewer data={store.formData} />
+            <SavePDF data={store.formData} />
           </div>
         </div>
 
@@ -136,11 +136,31 @@ export default function CertificateGeneratorPage() {
                 className="w-full h-full"
               />
             ) : (
-              <div className="flex flex-col items-center justify-center h-full text-center">
-                <div className="w-16 h-16 bg-slate-200 rounded-full flex items-center justify-center mb-4">
+              <div className="flex flex-col items-center justify-center h-full text-center animate-pulse space-y-3">
+                <div className="w-16 h-16 bg-slate-200 rounded-full flex items-center justify-center text-slate-600 ">
                   <FileText className="text-slate-400" size={32} />
                 </div>
-                <p className="text-slate-600 font-medium">Preview pending</p>
+                <p className="font-medium">Preview pending</p>
+
+                <div>
+                  <div className="flex items-center gap-2">
+                    {store.formData.name ? <Check className="w-5 h-5 text-green-500" /> : <X className="w-5 h-5 text-red-500" />} <span className="flex gap-1 text-gray-500 items-center"><Building className="w-5 h-5" /> Company</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {store.formData.address ? <Check className="w-5 h-5 text-green-500" /> : <X className="w-5 h-5 text-red-500" />} <span className="flex gap-1 text-gray-500 items-center"><Pin className="w-5 h-5" /> Address</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {store.formData.fromDate ? <Check className="w-5 h-5 text-green-500" /> : <X className="w-5 h-5 text-red-500" />} <span className="flex gap-1 text-gray-500 items-center"><Calendar className="w-5 h-5" /> From Date</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {store.formData.toDate ? <Check className="w-5 h-5 text-green-500" /> : <X className="w-5 h-5 text-red-500" />}  <span className="flex gap-1 text-gray-500 items-center"><Calendar className="w-5 h-5" /> To Date</span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {store.formData.brand_id ? <Check className="w-5 h-5 text-green-500" /> : <X className="w-5 h-5 text-red-500" />} <span className="flex gap-1 text-gray-500 items-center"><Codesandbox className="w-5 h-5" /> Brand</span>
+                  </div>
+
+                </div>
               </div>
             )}
           </div>

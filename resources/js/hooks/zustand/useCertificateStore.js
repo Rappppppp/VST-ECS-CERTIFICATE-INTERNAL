@@ -76,13 +76,15 @@ export const useCertificateStore = create((set, get) => ({
     },
 
     resetForm: () => {
-        const { brand_id, fromDate, toDate } = get().formData;
+        const { brand_id, brand_name, brand_image, fromDate, toDate } = get().formData;
 
         set({
             formData: {
                 name: "",
                 address: "",
                 brand_id,
+                brand_name,
+                brand_image,
                 fromDate,
                 toDate,
             },

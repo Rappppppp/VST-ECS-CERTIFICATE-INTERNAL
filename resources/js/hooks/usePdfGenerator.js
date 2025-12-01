@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import PdfEncoder from "../utils/PdfEncoder";
+import PDFEncoder from "../utils/PDFEncoder";
 import { CreateCertificateSchema } from "../hooks/zod/schemas";
 
-export const usePdfGenerator = (formData, controlNo, regenVersion) => {
+export const usePDFGenerator = (formData, controlNo, regenVersion) => {
     const [pdfUrl, setPdfUrl] = useState(null);
 
     useEffect(() => {
@@ -18,7 +18,7 @@ export const usePdfGenerator = (formData, controlNo, regenVersion) => {
 
         const timeout = setTimeout(async () => {
             try {
-                const pdfBytes = await PdfEncoder(
+                const pdfBytes = await PDFEncoder(
                     formData.name,
                     formData.fromDate,
                     formData.toDate,

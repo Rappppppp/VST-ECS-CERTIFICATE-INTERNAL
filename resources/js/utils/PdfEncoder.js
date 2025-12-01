@@ -27,7 +27,7 @@ async function generateQrPng(text, opts = { margin: 1, scale: 4 }) {
     return bytes;
 }
 
-export default async function PdfEncoder(
+export default async function PDFEncoder(
     name,
     fromDate,
     toDate,
