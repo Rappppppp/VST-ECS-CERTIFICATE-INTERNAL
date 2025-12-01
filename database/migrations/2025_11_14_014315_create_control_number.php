@@ -13,12 +13,8 @@ return new class extends Migration
     {
         Schema::create('control_numbers', function (Blueprint $table) {
             $table->string('control_no')->primary();
-            // $table->id();
-            $table->string('brand');
-            
-            $table->string('status')->default('unused'); // used, expired
 
-            $table->timestamps();
+            $table->string('status')->default('unused'); // used, expired
         });
     }
 

@@ -10,16 +10,11 @@ export const usePdfGenerator = (formData, controlNo, regenVersion) => {
             CreateCertificateSchema.pick({
                 name: true,
                 address: true,
-                sponsor: true,
             }).parse(formData);
         } catch {
             setPdfUrl(null);
             return;
         }
-
-        //! debug
-        console.log('Regen Version: ', regenVersion);
-        console.log(formData);
 
         const timeout = setTimeout(async () => {
             try {
@@ -28,7 +23,7 @@ export const usePdfGenerator = (formData, controlNo, regenVersion) => {
                     formData.fromDate,
                     formData.toDate,
                     formData.address,
-                    formData.sponsor,
+                    formData.brand_image,
                     controlNo
                 );
                 setPdfUrl(
@@ -48,7 +43,7 @@ export const usePdfGenerator = (formData, controlNo, regenVersion) => {
         formData.fromDate,
         formData.toDate,
         formData.address,
-        formData.sponsor,
+        formData.brand,
         controlNo,
         regenVersion,
     ]);

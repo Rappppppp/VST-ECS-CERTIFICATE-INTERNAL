@@ -16,7 +16,7 @@ class ControlNumberResource extends JsonResource
     {
         // return parent::toArray($request);
         return [
-            'brand' => $this->brand,
+            'brand' => $this->brand->name,
             'control_no' => $this->control_no,
         ];
     }

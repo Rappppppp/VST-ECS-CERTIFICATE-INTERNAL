@@ -62,7 +62,7 @@ const CertificateModal = ({ open, onClose, result }) => {
 
                                 <div className='space-y-2 px-4'>
                                     <p className='text-md md:text-lg mt-4'>is an Authorized Dealer of VST ECS Phils., Inc. for the following product/s</p>
-                                    <h2 className='text-2xl md:text-3xl'>{result?.data?.brand}</h2>
+                                    <h2 className='text-2xl md:text-3xl'>{result?.data?.brand?.name}</h2>
                                     <p className='text-md md:text-lg '>Valid from: {result?.data?.date_issued} to {result?.data?.date_expiry}</p>
                                 </div>
                             </div>

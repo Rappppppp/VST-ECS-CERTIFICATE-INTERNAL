@@ -11,15 +11,10 @@ class GenerateControlNumberRequest extends FormRequest
 {
     protected function prepareForValidation()
     {
-        // Clean brand: A–Z only, uppercase
-        $brand = preg_replace('/[^A-Z]/', '', strtoupper($this->brand));
-
         // Generate a unique control number
-        $controlNumber = $this->generateUniqueControlNumber($brand);
+        $controlNumber = $this->generateUniqueControlNumber();
 
         $this->merge([
-            'original_brand_name' => $this->brand,
-            'brand' => $brand,
             'control_no' => $controlNumber,
         ]);
     }
@@ -27,18 +22,17 @@ class GenerateControlNumberRequest extends FormRequest
     public function rules()
     {
         return [
-            'brand' => ['required', 'string', 'max:50'],
+            'brand_id' => ['required', 'integer', 'max:50', 'exists:brands,id'],
             'control_no' => [
                 'required',
                 'string',
                 'max:100',
             ],
-
         ];
     }
 
     // Helpers
-    private function generateUniqueControlNumber(?string $brand): string
+    private function generateUniqueControlNumber(): string
     {
         while (true) {
             $random = date('mdy') . strtoupper(Str::random(10)) . $this->randomDigits(6);

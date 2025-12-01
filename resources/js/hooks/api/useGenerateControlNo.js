@@ -9,12 +9,12 @@ export const useGenControlNo = () => {
 
     const { setControlNo } = useControlNoStore();
 
-    const genControlNo = async (brand) => {
+    const genControlNo = async (brandId) => {
         try {
             setLoading(true);
             const res = await api.post(
                 "/pdf/generate-control-number",
-                { brand },
+                { brand_id: brandId },
                 {
                     headers: {
                         "Content-Type": "application/x-www-form-urlencoded",

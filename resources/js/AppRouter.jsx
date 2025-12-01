@@ -4,6 +4,7 @@ import LandingPage from "./pages/LandingPage";
 import CertificateGeneratorPage from "./pages/CertificateGeneratorPage";
 import CertificateList from "./pages/CertificateList";
 import AdminPageLayout from "./layout/AdminPageLayout";
+import BrandList from "./pages/BrandList";
 
 const routes = [
   {
@@ -21,6 +22,10 @@ const routes = [
       {
         path: "list",
         element: <CertificateList />
+      },
+      {
+        path: "brands",
+        element: <BrandList />
       }
     ]
   },

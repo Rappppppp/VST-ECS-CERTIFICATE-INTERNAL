@@ -2,7 +2,7 @@ export default function CertificateInput({ label, name, type = "text", placehold
   const value = store.formData[name];
   const error = store.formErrors[name];
 
-  console.log(error)
+  // console.log(error)
 
   return (
     <div>

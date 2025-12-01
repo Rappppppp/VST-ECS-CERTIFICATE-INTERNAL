@@ -15,8 +15,13 @@ class ControlNumber extends Model
     public $incrementing = false;
 
     protected $fillable = [
-        'brand',
+        'brand_id',
         'control_no',
         'status',
     ];
+
+    public function brand()
+    {
+        return $this->belongsTo(Brand::class, 'brand_id');
+    }
 }

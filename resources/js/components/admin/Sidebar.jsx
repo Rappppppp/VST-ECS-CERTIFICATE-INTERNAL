@@ -1,9 +1,10 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { FileText, List, LogOut } from "lucide-react";
+import { Codesandbox, FileText, List } from "lucide-react";
 
 const menuItems = [
   { id: "generator", path: "/admin", label: "Certificate Generator", icon: FileText },
   { id: "list", path: "/admin/list", label: "Certificate List", icon: List },
+  { id: "brands", path: "/admin/brands", label: "Brands", icon: Codesandbox },
 ];
 
 export function Sidebar({ onTabChange }) {
@@ -30,11 +31,10 @@ export function Sidebar({ onTabChange }) {
             <button
               key={item.id}
               onClick={() => handleClick(item.id, item.path)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-                isActive
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${isActive
                   ? "bg-blue-600 text-white shadow-lg"
                   : "text-slate-300 hover:bg-slate-800 hover:text-white"
-              }`}
+                }`}
             >
               <Icon size={20} />
               <span className="text-sm font-medium">{item.label}</span>

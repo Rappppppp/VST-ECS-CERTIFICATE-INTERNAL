@@ -1,13 +1,13 @@
 <?php
 
-use App\Http\Controllers\TestController;
-use App\Http\Controllers\v1\BrandController;
-use App\Http\Controllers\v1\VerifyController;
+use App\Http\Controllers\v1\FilepondController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\v1\pdf\EncryptController;
-use App\Http\Controllers\v1\pdf\PdfController;
+use App\Http\Controllers\TestController;
+use App\Http\Controllers\v1\BrandController;
+use App\Http\Controllers\v1\VerifyController;
+use App\Http\Controllers\v1\PdfController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,10 +27,25 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::middleware('throttle:10,1')
     ->post('/verify', VerifyController::class);
 
-Route::get('/brands', BrandController::class);
 
-Route::prefix('/pdf')
-    ->controller(PdfController::class)
+// Internal 
+Route::controller(BrandController::class)
+    ->prefix('brand')
+    ->group(function () {
+        Route::get('/', 'index');
+        Route::get('/image/{filename}', 'image')
+            ->withoutMiddleware('throttle:api');
+        
+        Route::post('/', 'store');
+    });
+
+Route::controller(FilepondController::class)
+    ->prefix('filepond')
+    ->group(function () {
+        Route::post('/', 'store');
+    });
+Route::controller(PdfController::class)
+    ->prefix('/pdf')
     ->group(function () {
         Route::get('/', 'index');
         Route::get('/{filename}', 'previewCertificate');

@@ -1,7 +1,6 @@
 import { PDFDocument, TextAlignment } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import VerdanaBold from "../assets/fonts/verdanab.ttf";
-import { sponsorLogos } from "../assets/logos";
 
 import Dealership from "../assets/certificates/dealership_new.pdf";
 
@@ -33,16 +32,10 @@ export default async function PdfEncoder(
     fromDate,
     toDate,
     address,
-    sponsor,
+    brand_image,
     control_no
 ) {
-    if (!name || !address || !sponsor || !control_no) return;
-
-    let brandLogoSelected = "";
-
-    sponsorLogos.forEach((element) => {
-        if (element.name === sponsor) brandLogoSelected = element.logo_path;
-    });
+    if (!name || !address || !brand_image || !control_no) return;
 
     // Get Selected Font (from dropdown sana)
     const formSelected = Dealership;
@@ -55,7 +48,7 @@ export default async function PdfEncoder(
     );
     const pdfDoc = await PDFDocument.load(formPdfBytes);
 
-    const logoBytes = await fetch(brandLogoSelected).then((res) =>
+    const logoBytes = await fetch(brand_image).then((res) =>
         res.arrayBuffer()
     );
 
@@ -86,8 +79,7 @@ export default async function PdfEncoder(
     const qrPngBytes = await generateQrPng(
         url.toString(),
         { margin: 1, scale: 6 }
-    ); // scale increases resolution
-    // embed png into pdf
+    );
     const qrImage = await pdfDoc.embedPng(qrPngBytes);
     const qrLink = form.getButton("qr_link");
     qrLink.setImage(qrImage);

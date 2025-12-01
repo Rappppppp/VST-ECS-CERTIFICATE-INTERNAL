@@ -18,26 +18,46 @@ class PdfEncryptService
         UploadedFile $file,
         ControlNumber $controlNo
     ): string {
+        // Generate password
         $password = 'V$t3C&' . date('Y') . substr(bin2hex(random_bytes(4)), 0, 5);
 
+        // Prepare filenames
+        $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+
+        $outputName = str_replace(' ', '_', date('mdY') . '_' . $originalName) . '.pdf';
+
+        // Create safe, controlled temporary paths
+        $tempInput = storage_path('app/tmp_pdf_input_' . uniqid() . '.pdf');
+        $tempOutput = storage_path('app/tmp_pdf_output_' . uniqid() . '.pdf');
+
         DB::beginTransaction();
+
         try {
+            /**
+             * --------------------------------------------
+             * 1) Move uploaded file to a REAL PDF path
+             * --------------------------------------------
+             */
+            $file->move(dirname($tempInput), basename($tempInput));
 
-            $tempInput = $file->getPathname();
-            $filename = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-            $outputName = str_replace(
-                search: ' ',
-                replace: '_',
-                subject: date('mdY') . '_' . $filename
-            ) . '_protected.pdf';
-            $tempOutput = storage_path('app/temp_' . uniqid() . '.pdf');
+            if (!file_exists($tempInput) || filesize($tempInput) < 100) {
+                throw new \Exception("Uploaded PDF is corrupted or unreadable.");
+            }
 
+            /**
+             * --------------------------------------------
+             * 2) Read & encrypt the PDF
+             * --------------------------------------------
+             */
             $pdf = new FpdiProtection();
+
+            // FPDI MUST read a stable PDF (not Laravel temp)
             $pageCount = $pdf->setSourceFile($tempInput);
 
             for ($i = 1; $i <= $pageCount; $i++) {
                 $tplId = $pdf->importPage($i);
                 $size = $pdf->getTemplateSize($tplId);
+
                 $pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
                 $pdf->useTemplate($tplId);
             }
@@ -45,18 +65,32 @@ class PdfEncryptService
             $pdf->SetProtection(['print'], '', $password);
             $pdf->Output($tempOutput, 'F');
 
-            $stored = Storage::disk('certificates')->put($outputName, file_get_contents($tempOutput));
-
-            if (!$stored) {
-                throw new \Exception('Failed to store encrypted PDF.');
+            if (!file_exists($tempOutput)) {
+                throw new \Exception("Failed to generate encrypted PDF.");
             }
 
+            /**
+             * --------------------------------------------
+             * 3) Store encrypted PDF in `certificates` disk
+             * --------------------------------------------
+             */
+            $stored = Storage::disk('certificates')
+                ->put($outputName, file_get_contents($tempOutput));
+
+            if (!$stored) {
+                throw new \Exception("Storage disk write failed.");
+            }
+
+            /**
+             * --------------------------------------------
+             * 4) Update DB
+             * --------------------------------------------
+             */
             $controlNo->update(['status' => 'used']);
-            @unlink($tempOutput);
 
             Certificate::create([
                 'control_no' => $controlNo->control_no,
-                'brand' => $controlNo->brand,
+                'brand_id' => $controlNo->brand_id,
                 'password' => $password,
                 'company' => $request->company,
                 'company_normalized' => preg_replace('/[^a-z]/', '', strtolower($request->company)),
@@ -68,13 +102,16 @@ class PdfEncryptService
 
             DB::commit();
 
-            // Return the full path inside the certificates disk
             return $outputName;
 
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::error('PDF encryption failed: ' . $e->getMessage());
-            throw new \Exception('Failed to generate password for PDF encryption. ' . $e->getMessage());
+            \Log::error("PDF Encryption Failed: " . $e->getMessage());
+            throw new \Exception("Failed to encrypt PDF. " . $e->getMessage());
+        } finally {
+            // Cleanup temp files
+            @unlink($tempInput);
+            @unlink($tempOutput);
         }
     }
 }

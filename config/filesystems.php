@@ -44,10 +44,33 @@ return [
             'throw' => false,
         ],
 
+        'private' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'url' => env('APP_URL') . '/storage',
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
+        'brands' => [
+            'driver' => 'local',
+            'root' => storage_path('app/brands'),
+            'url' => env('APP_URL') . '/storage',
+            'visibility' => 'public',
+            'throw' => false,
+        ],
+
         'certificates' => [
             'driver' => 'local',
             'root' => storage_path('app/private/certificates'),
             // 'url' => env('APP_URL').'/storage',
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
+        'filepond' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/filepond'),
             'visibility' => 'private',
             'throw' => false,
         ],

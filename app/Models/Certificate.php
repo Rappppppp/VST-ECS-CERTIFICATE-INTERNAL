@@ -16,11 +16,16 @@ class Certificate extends Model
         'company',
         'address',
         'company_normalized',
-        'brand',
+        'brand_id',
         'password',
         'filename',
         'date_issued',
         'date_expiry',
         'user_id',
     ];
+
+    public function brand()
+    {
+        return $this->belongsTo(Brand::class, 'brand_id');
+    }
 }

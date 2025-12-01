@@ -14,7 +14,7 @@ export const encryptPDF = async ({
 
     const encryptedBlob = res.data; // axios returns blob in data
 
-    const filename = `${formData.get('brand')} - ${formData.get('company')}.pdf`;
+    const filename = `${formData.get('brand_name')} - ${formData.get('company')}.pdf`;
 
     resetForm();
 

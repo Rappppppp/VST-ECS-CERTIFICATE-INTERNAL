@@ -30,7 +30,7 @@ const PdfViewer = ({ data }) => {
   const [isToastVisible, setIsToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
 
-  const { name, fromDate, toDate, sponsor, address } = data;
+  const { name, fromDate, toDate, brand_id, brand_image, brand_name, address } = data;
 
   const downloadPDF = async () => {
     setIsLoading(true);
@@ -38,16 +38,17 @@ const PdfViewer = ({ data }) => {
 
     try {
       // Validate form first
-      CreateCertificateSchema.parse({ name, address, sponsor, fromDate, toDate, controlNo });
+      CreateCertificateSchema.parse({ name, address, brand_id, brand_name, fromDate, toDate, controlNo });
 
       // Generate PDF
-      const pdfBytes = await PdfEncoder(name, fromDate, toDate, address, sponsor, controlNo);
+      const pdfBytes = await PdfEncoder(name, fromDate, toDate, address, brand_image, controlNo);
       const blob = new Blob([pdfBytes], { type: "application/pdf" });
 
       const formData = new FormData();
-      formData.append("file", blob, `${sponsor} - ${name}.pdf`);
+      formData.append("file", blob, `${name}.pdf`);
       formData.append("company", name);
-      formData.append("brand", sponsor);
+      formData.append("brand_name", brand_name);
+      formData.append("brand_id", brand_id);
       formData.append("control_no", controlNo);
       formData.append("date_issued", fromDate);
       formData.append("date_expiry", toDate);
@@ -56,7 +57,7 @@ const PdfViewer = ({ data }) => {
       await encryptPDF({ formData, resetForm });
 
       // Regenerate control number
-      const newNo = await genControlNo(sponsor);
+      const newNo = await genControlNo(brand_id);
       setControlNo(newNo);
 
       // Toast success
@@ -66,6 +67,7 @@ const PdfViewer = ({ data }) => {
 
       bumpVersion();
     } catch (err) {
+      // console.log(err)
       // Ensure it's a Zod validation error
       if (err && Array.isArray(err.errors)) {
         err.errors.forEach(e => {
@@ -90,9 +92,9 @@ const PdfViewer = ({ data }) => {
   return (
     <>
       <button
-        disabled={sponsor === "NA" || isLoading || genControlNoLoading}
+        disabled={brand_id === "NA" || isLoading || genControlNoLoading}
         onClick={downloadPDF}
-        className={`bg-blue-500 text-white p-2 w-full rounded transition-all hover:brightness-90 flex justify-center items-center ${sponsor === "NA" || isLoading || genControlNoLoading ? "cursor-not-allowed" : ""}`}
+        className={`bg-blue-500 text-white p-2 w-full rounded transition-all hover:brightness-90 flex justify-center items-center ${brand_id === "NA" || isLoading || genControlNoLoading ? "cursor-not-allowed" : ""}`}
       >
         {isLoading || genControlNoLoading ? (
           <>

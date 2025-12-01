@@ -4,7 +4,6 @@ import { FileCog, FileText } from "lucide-react";
 import debounce from "just-debounce-it";
 
 // components and assets
-import { sponsorLogos } from "../assets/logos";
 import CertificateInput from "../components/admin/CertificateInput";
 import PdfViewer from "../components/PdfViewer";
 
@@ -16,10 +15,13 @@ import { usePdfGenerator } from "../hooks/usePdfGenerator";
 import { useCertificateStore } from "../hooks/zustand/useCertificateStore";
 import { useControlNoStore } from "../hooks/zustand/useControlNoStore";
 import { usePdfUrlStore } from "../hooks/zustand/usePdfUrlStore";
+import { useBrandStore } from "../hooks/zustand/useBrandStore";
 // import { useCertificateErrorStore } from "../hooks/zustand/useCertificateErrorStore";
 
 export default function CertificateGeneratorPage() {
-  // global states
+  const { brands, fetchBrands } = useBrandStore();
+
+  // global states 
   const { genControlNo } = useGenControlNo();
   const { setControlNo, controlNo } = useControlNoStore();
   const { regenVersion, pdfUrl, setPdfUrl } = usePdfUrlStore();
@@ -36,6 +38,10 @@ export default function CertificateGeneratorPage() {
     setPdfUrl(generatedUrl);
   }, [generatedUrl]);
 
+  useEffect(() => {
+    if (!brands.length) fetchBrands();
+  }, []);
+
   // Debounced control number
   const generateControlNoDebounced = useCallback(
     debounce(async (brand) => {
@@ -49,10 +55,8 @@ export default function CertificateGeneratorPage() {
     []
   );
 
-return (
-  <div className="min-h-screen bg-blue-50 flex flex-col">
-    <div className="flex-1  mx-auto w-full px-6 py-8">
-
+  return (
+    <>
       {/* Full-height grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
 
@@ -77,24 +81,28 @@ return (
                 Brand *
               </label>
               <select
-                id="sponsor"
-                name="sponsor"
-                value={store.formData.sponsor}
+                id="brand_id"
+                name="brand_id"
+                value={store.formData.brand_id}
                 onChange={(e) => {
-                  store.setFormData("sponsor", e.target.value);
-                  generateControlNoDebounced(e.target.value);
+                  const selectedBrand = brands.find(b => b.id === Number(e.target.value));
+                  store.setFormData("brand_id", selectedBrand?.id || "");
+                  store.setFormData("brand_image", selectedBrand?.image || "");
+                  store.setFormData("brand_name", selectedBrand?.name || "");
+                  generateControlNoDebounced(selectedBrand?.id);
                 }}
-                className={`w-full px-4 py-2 rounded-lg border ${
-                  store.formErrors.sponsor ? "border-red-500" : "border-slate-300"
-                } bg-white text-slate-900`}
+                className={`w-full px-4 py-2 rounded-lg border ${store.formErrors.brand_id ? "border-red-500" : "border-slate-300"
+                  } bg-white text-slate-900`}
               >
-                <option value="NA">Select a brand</option>
-                {sponsorLogos.map((sponsor, i) => (
-                  <option key={i} value={sponsor.name}>{sponsor.name}</option>
+                <option value="">Select a brand</option>
+                {brands.map((brand) => (
+                  <option key={brand.id} value={brand.id}>
+                    {brand.name}
+                  </option>
                 ))}
               </select>
-              {store.formErrors.sponsor && (
-                <p className="text-red-500 mt-1 text-sm">{store.formErrors.sponsor}</p>
+              {store.formErrors.brand_id && (
+                <p className="text-red-500 mt-1 text-sm">{store.formErrors.brand_id}</p>
               )}
             </div>
 
@@ -139,8 +147,7 @@ return (
         </div>
 
       </div>
-    </div>
-  </div>
-);
+    </>
+  );
 
 }

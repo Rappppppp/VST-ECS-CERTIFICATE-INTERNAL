@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\v1\pdf;
+namespace App\Http\Controllers\v1;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -37,15 +37,14 @@ class PdfController extends Controller
         // Search by company, brand, or control_no
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
-                // $q->where('company', 'like', "%{$search}%")
-                
                 $normalized = preg_replace('/[^a-z]/', '', strtolower($search));
 
-                $q->where(function ($q) use ($search, $normalized) {
-                    $q->where('brand', 'like', "%{$search}%")
-                        ->orWhere('company_normalized', 'like', "%{$normalized}%")
-                        ->orWhere('control_no', 'like', "%{$search}%");
-                });
+                // join with brand table
+                $q->whereHas('brand', function ($q2) use ($search) {
+                    $q2->where('name', 'like', "%{$search}%");
+                })
+                    ->orWhere('company_normalized', 'like', "%{$normalized}%")
+                    ->orWhere('control_no', 'like', "%{$search}%");
             });
         }
 
@@ -80,7 +79,7 @@ class PdfController extends Controller
         try {
             $controlNumber = ControlNumber::create([
                 'control_no' => $request->control_no,
-                'brand' => $request->original_brand_name,
+                'brand_id' => $request->brand_id,
             ]);
 
             return json_response(

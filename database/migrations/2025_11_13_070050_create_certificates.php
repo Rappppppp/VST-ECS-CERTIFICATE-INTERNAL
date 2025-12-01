@@ -16,7 +16,6 @@ return new class extends Migration {
             $table->string('company');
             $table->string('company_normalized');
             $table->string('address');
-            $table->string('brand');
 
             $table->string('password');
 
@@ -24,8 +23,10 @@ return new class extends Migration {
 
             $table->date('date_issued');
             $table->date('date_expiry');
+
+            $table->boolean('is_active')->default(true);
+
             $table->foreignId('user_id')->nullable()->constrained()->onDelete('no action');
-            $table->timestamps();
         });
     }
 

@@ -1,34 +1,24 @@
-import { useState } from "react";
 import api from "../api";
 
-export const useFetchBrands = () => {
-    const [result, setResult] = useState(null);
-    const [loading, setLoading] = useState(false);
+/**
+ * Fetch all brands from the API
+ * @returns {Promise<Array>} Array of brands
+ */
+export const fetchBrandsApi = async () => {
+  try {
+    const res = await api.get("/brand");
+    const data = res?.data?.data;
 
-    const fetchBrands = async () => {
-        try {
-            setLoading(true);
-            const res = await api.get("/brands");
+    if (!data || res?.data?.success !== true) {
+      throw new Error("Failed to fetch brands");
+    }
 
-            const brands = res?.data;
-            if (!brands || res?.success !== true) throw new Error("Failed to fetch brands");
-
-            setResult(brands);
-        } catch (err) {
-            const errorMessage =
-                err?.response?.data?.message ||
-                `Failed to fetch brands: ${err}`;
-
-            console.error(errorMessage);
-            throw err;
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    return {
-        fetchBrands,
-        result,
-        loading,
-    };
+    return data;
+  } catch (err) {
+    const errorMessage =
+      err?.response?.data?.message ||
+      `Failed to fetch brands: ${err.message || err}`;
+    console.error(errorMessage);
+    throw new Error(errorMessage);
+  }
 };

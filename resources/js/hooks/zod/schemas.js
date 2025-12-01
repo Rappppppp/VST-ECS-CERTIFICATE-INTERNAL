@@ -12,7 +12,6 @@ export const CreateCertificateSchema = z
   .object({
     name: z.string().min(1, "Company name is required"),
     address: z.string().min(1, "Address is required"),
-    sponsor: z.string().min(1, "Sponsor/brand is required"),
 
     fromDate: z.coerce.date({
       required_error: "From date is required",
