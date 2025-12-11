@@ -3,10 +3,10 @@ import api from "../api";
 
 export const useFetchCertificates = () => {
     const [certificates, setCertificates] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [pagination, setPagination] = useState(null); // store meta info
 
-    const fetchCertificate = async (page = 1, search = "") => {
+    const fetchCertificate = async (page = 1, search = "", options = {}) => {
         try {
             setLoading(true);
 
@@ -28,6 +28,11 @@ export const useFetchCertificates = () => {
 
             return paginatedData; // return in case component needs it
         } catch (err) {
+            if (err.name === "AbortError") {
+                // Request was cancelled, silently ignore
+                console.log("Fetch cancelled");
+            }
+
             const errorMessage =
                 err?.response?.data?.message ||
                 `Failed to fetch certificate list: ${err}`;

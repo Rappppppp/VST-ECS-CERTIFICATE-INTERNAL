@@ -2,7 +2,7 @@ import { PDFDocument, TextAlignment } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import VerdanaBold from "../assets/fonts/verdanab.ttf";
 
-import Dealership from "../assets/certificates/dealership_new.pdf";
+import Dealership from "../assets/certificates/dealership_new_1.pdf";
 
 import QRCode from "qrcode";
 

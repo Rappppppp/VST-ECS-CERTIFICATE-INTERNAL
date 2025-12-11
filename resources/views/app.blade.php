@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
-    <title>Certificate Generator</title>
+    <title>Internal Certificate Generator</title>
 
-    <link rel="icon" href="/vstecs_icon_emblem.png" type="image/png">
+    <link rel="icon" href="/storage/assets/vstecs_icon_emblem.png" type="image/png">
 
     @viteReactRefresh
     @vite('resources/js/app.js')

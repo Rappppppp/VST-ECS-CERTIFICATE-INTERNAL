@@ -161,7 +161,7 @@ const BrandList = () => {
                                             className={`${index % 2 === 0 ? "bg-gray-50" : ""}`}
                                         >
                                             <td className="px-6 py-4  text-gray-900 space-x-2">
-                                                <span>{index+1}.</span> <span className="font-medium">{brand.name}</span>
+                                                <span>{index+1}</span> <span className="font-medium">{brand.name}</span>
                                             </td>
 
                                             <td className="px-6 py-4 font-medium text-gray-900">

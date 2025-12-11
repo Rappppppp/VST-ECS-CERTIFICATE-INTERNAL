@@ -7,10 +7,10 @@ import AdminPageLayout from "./layout/AdminPageLayout";
 import BrandList from "./pages/BrandList";
 
 const routes = [
-  {
-    path: "/",
-    element: <LandingPage />,
-  },
+  // {
+  //   path: "/",
+  //   element: <LandingPage />,
+  // },
   {
     path: "/admin",
     element: <AdminPageLayout />, // <LandingPage />,

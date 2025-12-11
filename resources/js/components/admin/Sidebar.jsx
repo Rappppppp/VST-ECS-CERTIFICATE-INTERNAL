@@ -4,7 +4,7 @@ import { Codesandbox, FileText, List } from "lucide-react";
 const menuItems = [
   { id: "generator", path: "/admin", label: "Certificate Generator", icon: FileText },
   { id: "list", path: "/admin/list", label: "Certificate List", icon: List },
-  { id: "brands", path: "/admin/brands", label: "Brands", icon: Codesandbox },
+  { id: "brands", path: "/admin/brands", label: "Brand List", icon: Codesandbox },
 ];
 
 export function Sidebar({ onTabChange }) {
