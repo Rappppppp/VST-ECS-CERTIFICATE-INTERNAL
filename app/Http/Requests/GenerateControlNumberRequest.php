@@ -22,7 +22,7 @@ class GenerateControlNumberRequest extends FormRequest
     public function rules()
     {
         return [
-            'brand_id' => ['required', 'integer', 'max:50', 'exists:brands,id'],
+            'brand_id' => ['required', 'integer', 'exists:brands,id'],
             'control_no' => [
                 'required',
                 'string',
