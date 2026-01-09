@@ -24,7 +24,7 @@ class PdfEncryptService
         // Prepare filenames
         $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
 
-        $outputName = str_replace(' ', '_', date('mdY') . '_' . $originalName) . '.pdf';
+        $outputName = str_replace(' ', '_', date('mdY') . '_' . $originalName . '_') . $controlNo->control_no . '.pdf';
 
         // Create safe, controlled temporary paths
         $tempInput = storage_path('app/tmp_pdf_input_' . uniqid() . '.pdf');
